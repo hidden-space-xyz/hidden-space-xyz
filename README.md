@@ -97,7 +97,12 @@ I enjoy working across those boundaries rather than treating them as completely 
         The project combines a public website with member accounts and an administrative back-office. It handles events and activities, registrations, dependent minors, participation history, ratings, certificates, announcements, resources, partners, member communication and administrative workflows.
       </p>
       <p>
-        <strong>Stack:</strong> C#, .NET 10, Vue 3, TypeScript, PostgreSQL and Docker.
+        <img src="https://skillicons.dev/icons?i=cs" width="32" height="32" alt="C#" title="C#" />
+        <img src="https://skillicons.dev/icons?i=dotnet" width="32" height="32" alt=".NET" title=".NET" />
+        <img src="https://skillicons.dev/icons?i=vue" width="32" height="32" alt="Vue" title="Vue" />
+        <img src="https://skillicons.dev/icons?i=ts" width="32" height="32" alt="TypeScript" title="TypeScript" />
+        <img src="https://skillicons.dev/icons?i=postgres" width="32" height="32" alt="PostgreSQL" title="PostgreSQL" />
+        <img src="https://skillicons.dev/icons?i=docker" width="32" height="32" alt="Docker" title="Docker" />
       </p>
     </td>
   </tr>
@@ -119,7 +124,31 @@ I enjoy working across those boundaries rather than treating them as completely 
         Files are divided into content-defined chunks, allowing subsequent backups to process only data that has changed. Backups support authenticated encryption, configurable key derivation, optional compression, integrity verification and portable restores across supported operating systems.
       </p>
       <p>
-        <strong>Stack:</strong> C#, .NET 10 and Avalonia.
+        <img src="https://skillicons.dev/icons?i=cs" width="32" height="32" alt="C#" title="C#" />
+        <img src="https://skillicons.dev/icons?i=dotnet" width="32" height="32" alt=".NET" title=".NET" />
+      </p>
+    </td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td valign="top">
+      <h3><a href="https://github.com/hidden-space-xyz/Muxly">🎬 Muxly</a></h3>
+      <p>
+        <a href="https://github.com/hidden-space-xyz/Muxly/blob/master/LICENSE"><img src="https://img.shields.io/github/license/hidden-space-xyz/Muxly?style=for-the-badge&label=License&color=8B5CF6&logo=gnu&logoColor=white" alt="License" /></a>
+        <a href="https://github.com/hidden-space-xyz/Muxly/releases/latest"><img src="https://img.shields.io/github/v/release/hidden-space-xyz/Muxly?style=for-the-badge&label=Release&color=1F6FEB&logo=github&logoColor=white" alt="Latest release" /></a>
+        <a href="https://github.com/hidden-space-xyz/Muxly/commits/develop"><img src="https://img.shields.io/github/last-commit/hidden-space-xyz/Muxly/develop?style=for-the-badge&label=Last%20commit&color=24292F&logo=git&logoColor=white" alt="Last commit" /></a>
+      </p>
+      <p>
+        Self-hosted Docker image that watches a folder and converts every new video with HandBrake, on the CPU or on an Intel, NVIDIA or AMD GPU.
+      </p>
+      <p>
+        Videos are picked up only once they have finished copying, converted with any built-in or imported HandBrake preset and recorded in a conversion history so they are never processed twice. It also turns ISO images and DVD or Blu-ray folders into a single video, never overwrites existing output and can optionally clean up the originals.
+      </p>
+      <p>
+        <img src="https://skillicons.dev/icons?i=rust" width="32" height="32" alt="Rust" title="Rust" />
+        <img src="https://skillicons.dev/icons?i=docker" width="32" height="32" alt="Docker" title="Docker" />
       </p>
     </td>
   </tr>
@@ -141,7 +170,8 @@ I enjoy working across those boundaries rather than treating them as completely 
         It brings monospace type using only the fonts already on the device, an editor palette where titles read like functions and URLs like strings, a terminal-style prompt with a blinking caret, line-numbered results and five selectable accents. Nothing is loaded from third parties.
       </p>
       <p>
-        <strong>Stack:</strong> HTML and CSS.
+        <img src="https://skillicons.dev/icons?i=html" width="32" height="32" alt="HTML" title="HTML" />
+        <img src="https://skillicons.dev/icons?i=css" width="32" height="32" alt="CSS" title="CSS" />
       </p>
     </td>
   </tr>
