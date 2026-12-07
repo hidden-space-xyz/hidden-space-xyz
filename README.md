@@ -144,7 +144,7 @@ I enjoy working across those boundaries rather than treating them as completely 
         Dependency-free .NET library for password security, aligned with NIST SP 800-63B-4 guidance.
       </p>
       <p>
-        It measures password strength by combining a port of zxcvbn with a Markov model, detects breached passwords through the Have I Been Pwned (HIBP) API using k-anonymity, and generates secure passwords with a cryptographically secure random number generator.
+        It measures password strength with a port of zxcvbn-ts and its multilingual dictionaries, detects breached passwords through the Have I Been Pwned (HIBP) API using k-anonymity, and generates secure passwords with a cryptographically secure random number generator.
       </p>
       <p>
         <img src="https://skillicons.dev/icons?i=cs" width="32" height="32" alt="C#" title="C#" />
