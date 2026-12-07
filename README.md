@@ -91,10 +91,10 @@ I enjoy working across those boundaries rather than treating them as completely 
         <a href="https://github.com/hidden-space-xyz/CodigoActivo/commits/develop"><img src="https://img.shields.io/github/last-commit/hidden-space-xyz/CodigoActivo/develop?style=for-the-badge&label=Last%20commit&color=24292F&logo=git&logoColor=white" alt="Last commit" /></a>
       </p>
       <p>
-        Full-stack web platform for <strong>&lt;Codigoactivo/&gt;</strong>, a nonprofit association in León that introduces children and young people to programming and computational thinking.
+        Full-stack website and management platform for <strong>&lt;Codigoactivo/&gt;</strong>, a nonprofit association in León that introduces children and young people to programming and computational thinking.
       </p>
       <p>
-        The project combines a public website with member accounts and an administrative back-office. It handles events and activities, registrations, dependent minors, participation history, ratings, certificates, announcements, resources, partners, member communication and administrative workflows.
+        It pairs an ASP.NET Core REST API backed by EF Core and PostgreSQL with a Vue 3 single-page application, secured with two-factor authentication and Argon2id password hashing. The platform is covered by unit, integration, end-to-end and load tests and deployed as Docker containers behind nginx.
       </p>
       <p>
         <img src="https://skillicons.dev/icons?i=cs" width="32" height="32" alt="C#" title="C#" />
@@ -118,10 +118,33 @@ I enjoy working across those boundaries rather than treating them as completely 
         <a href="https://github.com/hidden-space-xyz/BackupZCrypt/commits/develop"><img src="https://img.shields.io/github/last-commit/hidden-space-xyz/BackupZCrypt/develop?style=for-the-badge&label=Last%20commit&color=24292F&logo=git&logoColor=white" alt="Last commit" /></a>
       </p>
       <p>
-        Cross-platform encrypted backup application designed around efficient, incremental and local-first data protection.
+        Cross-platform desktop application for encrypted, incremental and local-first backups.
       </p>
       <p>
-        Files are divided into content-defined chunks, allowing subsequent backups to process only data that has changed. Backups support authenticated encryption, configurable key derivation, optional compression, integrity verification and portable restores across supported operating systems.
+        It combines content-defined chunking for deduplication, authenticated encryption with AEGIS-256 or XChaCha20-Poly1305, Argon2id key derivation and optional Zstandard compression. Built with Avalonia, it runs on Windows, Linux and macOS with portable backups and integrity verification.
+      </p>
+      <p>
+        <img src="https://skillicons.dev/icons?i=cs" width="32" height="32" alt="C#" title="C#" />
+        <img src="https://skillicons.dev/icons?i=dotnet" width="32" height="32" alt=".NET" title=".NET" />
+      </p>
+    </td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td valign="top">
+      <h3><a href="https://github.com/hidden-space-xyz/Passium">🔑 Passium</a></h3>
+      <p>
+        <a href="https://github.com/hidden-space-xyz/Passium/blob/master/LICENSE"><img src="https://img.shields.io/github/license/hidden-space-xyz/Passium?style=for-the-badge&label=License&color=8B5CF6&logo=gnu&logoColor=white" alt="License" /></a>
+        <a href="https://github.com/hidden-space-xyz/Passium/releases/latest"><img src="https://img.shields.io/github/v/release/hidden-space-xyz/Passium?style=for-the-badge&label=Release&color=1F6FEB&logo=github&logoColor=white" alt="Latest release" /></a>
+        <a href="https://github.com/hidden-space-xyz/Passium/commits/develop"><img src="https://img.shields.io/github/last-commit/hidden-space-xyz/Passium/develop?style=for-the-badge&label=Last%20commit&color=24292F&logo=git&logoColor=white" alt="Last commit" /></a>
+      </p>
+      <p>
+        Dependency-free .NET library for password security, aligned with NIST SP 800-63B-4 guidance.
+      </p>
+      <p>
+        It measures password strength by combining a port of zxcvbn with a Markov model, detects breached passwords through the Have I Been Pwned (HIBP) API using k-anonymity, and generates secure passwords with a cryptographically secure random number generator.
       </p>
       <p>
         <img src="https://skillicons.dev/icons?i=cs" width="32" height="32" alt="C#" title="C#" />
@@ -141,10 +164,10 @@ I enjoy working across those boundaries rather than treating them as completely 
         <a href="https://github.com/hidden-space-xyz/Muxly/commits/develop"><img src="https://img.shields.io/github/last-commit/hidden-space-xyz/Muxly/develop?style=for-the-badge&label=Last%20commit&color=24292F&logo=git&logoColor=white" alt="Last commit" /></a>
       </p>
       <p>
-        Self-hosted Docker image that watches a folder and converts every new video with HandBrake, on the CPU or on an Intel, NVIDIA or AMD GPU.
+        Self-hosted Docker service that automatically converts the videos placed in a watched folder.
       </p>
       <p>
-        Videos are picked up only once they have finished copying, converted with any built-in or imported HandBrake preset and recorded in a conversion history so they are never processed twice. It also turns ISO images and DVD or Blu-ray folders into a single video, never overwrites existing output and can optionally clean up the originals.
+        A lightweight Rust file watcher drives HandBrake, with hardware-accelerated encoding on Intel, NVIDIA and AMD GPUs, support for HandBrake presets and conversion of DVD and Blu-ray sources.
       </p>
       <p>
         <img src="https://skillicons.dev/icons?i=rust" width="32" height="32" alt="Rust" title="Rust" />
@@ -164,10 +187,10 @@ I enjoy working across those boundaries rather than treating them as completely 
         <a href="https://github.com/hidden-space-xyz/Qrypt/commits/master"><img src="https://img.shields.io/github/last-commit/hidden-space-xyz/Qrypt/master?style=for-the-badge&label=Last%20commit&color=24292F&logo=git&logoColor=white" alt="Last commit" /></a>
       </p>
       <p>
-        Code-focused theme for <a href="https://github.com/degoog-org/degoog">degoog</a> that gives search pages the look of a code editor, in light and dark.
+        Code-editor-inspired theme for the <a href="https://github.com/degoog-org/degoog">degoog</a> private metasearch engine, in light and dark.
       </p>
       <p>
-        It brings monospace type using only the fonts already on the device, an editor palette where titles read like functions and URLs like strings, a terminal-style prompt with a blinking caret, line-numbered results and five selectable accents. Nothing is loaded from third parties.
+        Written in plain HTML and CSS, it offers configurable accents and motion that respects reduced-motion preferences, loads nothing from third parties and is checked against new degoog releases with GitHub Actions.
       </p>
       <p>
         <img src="https://skillicons.dev/icons?i=html" width="32" height="32" alt="HTML" title="HTML" />
