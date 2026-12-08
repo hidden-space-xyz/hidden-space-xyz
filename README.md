@@ -154,52 +154,6 @@ I enjoy working across those boundaries rather than treating them as completely 
   </tr>
 </table>
 
-<table>
-  <tr>
-    <td valign="top">
-      <h3><a href="https://github.com/hidden-space-xyz/Muxly">🎬 Muxly</a></h3>
-      <p>
-        <a href="https://github.com/hidden-space-xyz/Muxly/blob/master/LICENSE"><img src="https://img.shields.io/github/license/hidden-space-xyz/Muxly?style=for-the-badge&label=License&color=8B5CF6&logo=gnu&logoColor=white" alt="License" /></a>
-        <a href="https://github.com/hidden-space-xyz/Muxly/releases/latest"><img src="https://img.shields.io/github/v/release/hidden-space-xyz/Muxly?style=for-the-badge&label=Release&color=1F6FEB&logo=github&logoColor=white" alt="Latest release" /></a>
-        <a href="https://github.com/hidden-space-xyz/Muxly/commits/develop"><img src="https://img.shields.io/github/last-commit/hidden-space-xyz/Muxly/develop?style=for-the-badge&label=Last%20commit&color=24292F&logo=git&logoColor=white" alt="Last commit" /></a>
-      </p>
-      <p>
-        Self-hosted Docker service that automatically converts the videos placed in a watched folder.
-      </p>
-      <p>
-        A lightweight Rust file watcher drives HandBrake, with hardware-accelerated encoding on Intel, NVIDIA and AMD GPUs, support for HandBrake presets and conversion of DVD and Blu-ray sources.
-      </p>
-      <p>
-        <img src="https://skillicons.dev/icons?i=rust" width="32" height="32" alt="Rust" title="Rust" />
-        <img src="https://skillicons.dev/icons?i=docker" width="32" height="32" alt="Docker" title="Docker" />
-      </p>
-    </td>
-  </tr>
-</table>
-
-<table>
-  <tr>
-    <td valign="top">
-      <h3><a href="https://github.com/hidden-space-xyz/Qrypt">💻 Qrypt</a></h3>
-      <p>
-        <a href="https://github.com/hidden-space-xyz/Qrypt/blob/master/LICENSE"><img src="https://img.shields.io/github/license/hidden-space-xyz/Qrypt?style=for-the-badge&label=License&color=8B5CF6&logo=gnu&logoColor=white" alt="License" /></a>
-        <a href="https://github.com/hidden-space-xyz/Qrypt/blob/master/themes/qrypt/theme.json"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fhidden-space-xyz%2FQrypt%2Fmaster%2Fthemes%2Fqrypt%2Ftheme.json&query=%24.version&prefix=v&style=for-the-badge&label=Version&color=1F6FEB&logo=github&logoColor=white" alt="Version" /></a>
-        <a href="https://github.com/hidden-space-xyz/Qrypt/commits/master"><img src="https://img.shields.io/github/last-commit/hidden-space-xyz/Qrypt/master?style=for-the-badge&label=Last%20commit&color=24292F&logo=git&logoColor=white" alt="Last commit" /></a>
-      </p>
-      <p>
-        Code-editor-inspired theme for the <a href="https://github.com/degoog-org/degoog">degoog</a> private metasearch engine, in light and dark.
-      </p>
-      <p>
-        Written in plain HTML and CSS, it offers configurable accents and motion that respects reduced-motion preferences, loads nothing from third parties and is checked against new degoog releases with GitHub Actions.
-      </p>
-      <p>
-        <img src="https://skillicons.dev/icons?i=html" width="32" height="32" alt="HTML" title="HTML" />
-        <img src="https://skillicons.dev/icons?i=css" width="32" height="32" alt="CSS" title="CSS" />
-      </p>
-    </td>
-  </tr>
-</table>
-
 <br />
 
 # 🤝 Open to collaboration
