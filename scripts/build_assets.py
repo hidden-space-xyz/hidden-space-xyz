@@ -36,6 +36,8 @@ THEMES = {
         "field": 0.46,
         "under": 0.2,
         "beam": 0.5,
+        "body": 0.2,
+        "pulse": "#FFFFFF",
     },
     "light": {
         "fg": "#1F2328",
@@ -47,6 +49,8 @@ THEMES = {
         "field": 0.5,
         "under": 0.14,
         "beam": 0.3,
+        "body": 0.16,
+        "pulse": "#C92C7A",
     },
 }
 
@@ -105,11 +109,9 @@ ICONS = {
     },
 }
 
-STACK = [
-    ("Vue 3", "TypeScript SPA", "lime"),
-    ("nginx", "reverse proxy", "teal"),
-    ("ASP.NET Core", "REST API, EF Core", "azure"),
-    ("PostgreSQL", "database", "rose"),
+RIBBONS = [
+    {"lines": 13, "sway": 40, "waves": 2, "spread": 60, "twists": 3, "phase": 0.0, "colors": ("lime", "azure")},
+    {"lines": 11, "sway": 28, "waves": 3, "spread": 50, "twists": 2, "phase": 2.2, "colors": ("rose", "azure")},
 ]
 
 
@@ -329,13 +331,18 @@ class Font:
         return run
 
 
-def open_spline(points: list) -> str:
+def spline_steps(points: list) -> tuple:
     middles = [((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) for a, b in zip(points, points[1:])]
-    path = f"M{n(middles[0][0], 2)} {n(middles[0][1], 2)}"
-    path += f"Q{n(points[1][0], 2)} {n(points[1][1], 2)} {n(middles[1][0], 2)} {n(middles[1][1], 2)}"
+    start = f"{n(middles[0][0], 2)} {n(middles[0][1], 2)}"
+    steps = f"Q{n(points[1][0], 2)} {n(points[1][1], 2)} {n(middles[1][0], 2)} {n(middles[1][1], 2)}"
     for previous, middle in zip(middles[1:], middles[2:]):
-        path += f"t{n(middle[0] - previous[0], 2)} {n(middle[1] - previous[1], 2)}"
-    return path
+        steps += f"t{n(middle[0] - previous[0], 2)} {n(middle[1] - previous[1], 2)}"
+    return start, steps
+
+
+def open_spline(points: list) -> str:
+    start, steps = spline_steps(points)
+    return f"M{start}{steps}"
 
 
 def closed_spline(points: list) -> str:
@@ -362,7 +369,14 @@ def document(width, height, label, style, body) -> str:
     )
 
 
-def gradient(name, stops, x1, y1, x2, y2, units="userSpaceOnUse") -> str:
+def blend(first: str, second: str, share: float) -> str:
+    channels = [
+        round(int(first[i : i + 2], 16) * (1 - share) + int(second[i : i + 2], 16) * share) for i in (1, 3, 5)
+    ]
+    return "#" + "".join(f"{channel:02X}" for channel in channels)
+
+
+def gradient(name, stops, x1, y1, x2, y2) -> str:
     inner = "".join(
         f'<stop offset="{n(offset, 3)}" stop-color="{color}"'
         + (f' stop-opacity="{n(opacity, 2)}"' if opacity < 1 else "")
@@ -370,7 +384,7 @@ def gradient(name, stops, x1, y1, x2, y2, units="userSpaceOnUse") -> str:
         for offset, color, opacity in stops
     )
     return (
-        f'<linearGradient id="{name}" gradientUnits="{units}" x1="{n(x1)}" y1="{n(y1)}" '
+        f'<linearGradient id="{name}" gradientUnits="userSpaceOnUse" x1="{n(x1)}" y1="{n(y1)}" '
         f'x2="{n(x2)}" y2="{n(y2)}">{inner}</linearGradient>'
     )
 
@@ -554,103 +568,75 @@ def icon(name: str, theme: dict) -> str:
     return document(48, 48, name, style, body)
 
 
-def stack(font: Font, theme: dict) -> str:
-    width, height = 1200, 236
-    centres = [150, 450, 750, 1040]
-    level = 124
-    ring = 13
-    body = "<defs>" + gradient(
-        "gp",
-        [(0, theme["lime"], 1), (0.33, theme["teal"], 1), (0.67, theme["azure"], 1), (1, theme["rose"], 1)],
-        centres[0],
-        0,
-        centres[-1],
-        0,
-    ) + "</defs>"
-    tag = font.layout("Docker", 25, 352, 29, 0.6)
-    frame_left, frame_right, frame_top, frame_bottom, corner = 322, 1178, 20, 216, 14
-    body += (
-        f'<path stroke="{theme["muted"]}" stroke-width="1.4" stroke-dasharray="2 7" stroke-linecap="round" '
-        f'opacity=".75" d="M{n(tag.x + tag.width + 12)} {frame_top}H{frame_right - corner}'
-        f"a{corner} {corner} 0 0 1 {corner} {corner}V{frame_bottom - corner}"
-        f"a{corner} {corner} 0 0 1 -{corner} {corner}H{frame_left + corner}"
-        f"a{corner} {corner} 0 0 1 -{corner} -{corner}V{frame_top + corner}"
-        f'a{corner} {corner} 0 0 1 {corner} -{corner}H{n(tag.x - 12)}"/>'
-        f'<path fill="{theme["muted"]}" d="{tag.path}"/>'
-    )
-    links = "".join(
-        f"M{a + ring + 7} {level}H{b - ring - 7}" for a, b in zip(centres, centres[1:])
-    )
-    body += f'<path stroke="{theme["muted"]}" stroke-width="2" stroke-linecap="round" opacity=".55" d="{links}"/>'
-    beats = ""
-    for index, (title, role, color) in enumerate(STACK):
-        x = centres[index]
-        reached = ((x - centres[0]) / (centres[-1] - centres[0]) + 0.045) / 1.045
-        out, back = 40 * reached, 50 + 40 * (1 - reached)
-        frames = [(out - 1.5, 1), (out, 1.3), (out + 9, 1), (back - 1.5, 1), (back, 1.3), (back + 9, 1)]
-        if frames[2][0] >= frames[3][0]:
-            del frames[2:4]
-        beats += f"@keyframes b{index}{{0%,100%{{transform:scale(1)}}" + "".join(
-            f"{n(max(moment, 0.1))}%{{transform:scale({size})}}" for moment, size in frames
-        ) + "}"
-        body += (
-            f'<circle class="n" style="animation-name:b{index}" cx="{x}" cy="{level}" '
-            f'r="{ring}" stroke="{theme[color]}" stroke-width="3.2"/>'
-            f'<circle cx="{x}" cy="{level}" r="3.6" fill="{theme[color]}"/>'
-            f'<path fill="{theme["fg"]}" d="{font.layout(title, 39, x, 78, 0.3, "middle").path}"/>'
-            f'<path fill="{theme["muted"]}" d="{font.layout(role, 25.5, x, 184, 0.3, "middle").path}"/>'
-        )
-    track = f"M{centres[0]} {level}H{centres[-1]}"
-    body += (
-        f'<path class="p" pathLength="1" stroke="url(#gp)" stroke-width="3.6" stroke-linecap="round" d="{track}"/>'
-    )
-    style = (
-        ".p{stroke-dasharray:.045 1.2;stroke-dashoffset:.05;animation:run 6.4s linear infinite}"
-        ".n{transform-box:fill-box;transform-origin:center;animation:6.4s linear infinite}"
-        "@keyframes run{0%,90%,100%{stroke-dashoffset:.045}40%,50%{stroke-dashoffset:-1}}"
-        + beats
-    )
-    label = (
-        "Vue 3 and TypeScript single-page app in the browser, served through nginx as reverse proxy "
-        "to an ASP.NET Core REST API with EF Core and a PostgreSQL database, all running in Docker"
-    )
-    return document(width, height, label, style, body)
+def ribbon(theme: dict) -> str:
+    width, height = 1200, 190
+    level = height / 2
+    step = 20
+    defs = ""
+    layers = ""
+    for index, spec in enumerate(RIBBONS):
+        name = "ab"[index]
 
+        def edge(share: float, periods: int = 1) -> list:
+            points = []
+            for mark in range(-1, periods * width // step + 1):
+                x = step * mark + step / 2
+                turn = TAU * x / width
+                points.append(
+                    (
+                        x,
+                        level
+                        + spec["sway"] * math.sin(spec["waves"] * turn + spec["phase"])
+                        + (share - 0.5) * spec["spread"] * math.cos(spec["twists"] * turn + 1.7 * spec["phase"]),
+                    )
+                )
+            return points
 
-def band(theme: dict) -> str:
-    width, height = 1200, 44
-    left, right, level = 70, 1130, 22
-    strands = []
-    for strand in range(3):
-        points = []
-        for index in range(-1, 108):
-            x = left + (right - left) * index / 106
-            inside = min(max((x - left) / (right - left), 0), 1)
-            swell = 10.5 * math.sin(math.pi * inside) ** 0.8
-            points.append((x, level + swell * math.sin(x / 34 + TAU * strand / 3)))
-        strands.append(
-            f'<path pathLength="1" style="animation-delay:{n(-2.6 * strand)}s" d="{open_spline(points)}"/>'
+        first, second = (theme[color] for color in spec["colors"])
+        shares = [line / (spec["lines"] - 1) for line in range(spec["lines"])]
+        strands = "".join(
+            f'<path stroke="{blend(first, second, share)}" d="{open_spline(edge(share))}"/>' for share in shares
         )
-    style = (
-        ".s path{stroke-dasharray:.19 .01;animation:flow 7.8s linear infinite}"
-        "@keyframes flow{to{stroke-dashoffset:-.2}}"
-    )
-    body = (
-        "<defs>"
-        + gradient(
-            "gw",
-            [(0, theme["lime"], 1), (0.5, theme["azure"], 1), (1, theme["rose"], 1)],
-            left,
+        defs += f'<g id="{name}">{strands}</g>'
+        upper_start, upper = spline_steps(edge(0, 2))
+        lower_start, lower = spline_steps(edge(1, 2)[::-1])
+        pulses = ""
+        if index == 0:
+            defs += f'<path id="c" pathLength="12" d="{open_spline(edge(0.5))}"/>'
+            pulses = (
+                f'<g class="p" stroke="{theme["pulse"]}" stroke-width="3.4">'
+                f'<use href="#c"/><use href="#c" x="{width}"/></g>'
+            )
+        layers += (
+            f'<g class="y{name}"><g class="x{name}" stroke-width="1.45" stroke-linecap="round">'
+            f'<path fill="{blend(first, second, 0.5)}" fill-opacity="{theme["body"]}" '
+            f'd="M{upper_start}{upper}L{lower_start}{lower}Z"/>'
+            f'<use href="#{name}"/><use href="#{name}" x="{width}"/>{pulses}</g></g>'
+        )
+    defs += (
+        gradient(
+            "gm",
+            [(0, "#fff", 0), (0.14, "#fff", 1), (0.86, "#fff", 1), (1, "#fff", 0)],
             0,
-            right,
+            0,
+            width,
             0,
         )
-        + "</defs>"
-        + f'<g class="s" stroke="url(#gw)" stroke-width="1.5" stroke-linecap="round">{"".join(strands)}</g>'
-        + f'<circle cx="{left - 9}" cy="{level}" r="5" stroke="{theme["lime"]}" stroke-width="2.4"/>'
-        + f'<circle cx="{right + 9}" cy="{level}" r="5" stroke="{theme["rose"]}" stroke-width="2.4"/>'
+        + f'<mask id="e" maskUnits="userSpaceOnUse" x="0" y="0" width="{width}" height="{height}">'
+        f'<rect width="{width}" height="{height}" fill="url(#gm)"/></mask>'
     )
-    return document(width, height, "", style, body)
+    style = (
+        f".ya,.yb{{transform-origin:{width // 2}px {n(level)}px}}"
+        ".ya{animation:breathe 7s ease-in-out infinite alternate}"
+        ".yb{animation:breathe 11s ease-in-out -5s infinite alternate}"
+        ".xa{animation:slide 18s linear infinite}"
+        ".xb{animation:slide 27s linear infinite reverse}"
+        ".p{stroke-dasharray:.6 3.4;animation:pulse 1.7s linear infinite}"
+        f"@keyframes slide{{to{{transform:translateX(-{width}px)}}}}"
+        "@keyframes breathe{from{transform:scaleY(.55)}}"
+        "@keyframes pulse{to{stroke-dashoffset:-4}}"
+    )
+    return document(width, height, "", style, f'<defs>{defs}</defs><g mask="url(#e)">{layers}</g>')
 
 
 def main() -> None:
@@ -658,18 +644,17 @@ def main() -> None:
     for mode, theme in THEMES.items():
         folder = OUT / mode
         folder.mkdir(parents=True, exist_ok=True)
-        files = {
-            "hero": hero(font, theme),
-            "stack": stack(font, theme),
-            "band": band(theme),
-        }
+        files = {"hero": hero(font, theme), "ribbon": ribbon(theme)}
         for name, glyph, pair in PROJECTS:
             files[f"seal-{name.lower()}"] = seal(name, glyph, pair, theme)
         for name in ICONS:
             files[f"icon-{name}"] = icon(name, theme)
+        for stale in folder.glob("*.svg"):
+            if stale.stem not in files:
+                stale.unlink()
         for name, content in files.items():
             target = folder / f"{name}.svg"
-            target.write_text(content, encoding="utf-8", newline="\n")
+            target.write_text(content, encoding="utf-8", newline=chr(10))
             print(f"{target.relative_to(ROOT)}  {len(content) / 1024:.1f} kB")
 
 

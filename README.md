@@ -13,52 +13,58 @@ I like to own a feature from the database schema to the deployed container: C# a
 
 ### <a href="https://github.com/hidden-space-xyz/CodigoActivo"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/seal-codigoactivo.svg" /><img src="assets/light/seal-codigoactivo.svg" width="60" height="60" align="absmiddle" alt="" /></picture></a>&nbsp; [CodigoActivo](https://github.com/hidden-space-xyz/CodigoActivo)
 
+<p>
+  <a href="https://github.com/hidden-space-xyz/CodigoActivo/blob/master/LICENSE"><img src="https://img.shields.io/github/license/hidden-space-xyz/CodigoActivo?style=for-the-badge&label=License&color=8B5CF6&logo=gnu&logoColor=white" alt="License" /></a>
+  <a href="https://github.com/hidden-space-xyz/CodigoActivo/releases/latest"><img src="https://img.shields.io/github/v/release/hidden-space-xyz/CodigoActivo?style=for-the-badge&label=Release&color=1F6FEB&logo=github&logoColor=white" alt="Latest release" /></a>
+  <a href="https://github.com/hidden-space-xyz/CodigoActivo/commits/develop"><img src="https://img.shields.io/github/last-commit/hidden-space-xyz/CodigoActivo/develop?style=for-the-badge&label=Last%20commit&color=24292F&logo=git&logoColor=white" alt="Last commit" /></a>
+</p>
+
 Full-stack website and management platform for **&lt;Codigoactivo/&gt;**, a nonprofit association in León that introduces children and young people to programming and computational thinking.
 
 It pairs an ASP.NET Core REST API backed by EF Core and PostgreSQL with a Vue 3 single-page application, secured with two-factor authentication and Argon2id password hashing. The platform is covered by unit, integration, end-to-end and load tests and deployed as Docker containers behind nginx.
 
 <p>
-  <img src="https://skillicons.dev/icons?i=cs" width="28" height="28" alt="C#" title="C#" />
-  <img src="https://skillicons.dev/icons?i=dotnet" width="28" height="28" alt=".NET" title=".NET" />
-  <img src="https://skillicons.dev/icons?i=vue" width="28" height="28" alt="Vue" title="Vue" />
-  <img src="https://skillicons.dev/icons?i=ts" width="28" height="28" alt="TypeScript" title="TypeScript" />
-  <img src="https://skillicons.dev/icons?i=postgres" width="28" height="28" alt="PostgreSQL" title="PostgreSQL" />
-  <img src="https://skillicons.dev/icons?i=docker" width="28" height="28" alt="Docker" title="Docker" />
-  <img src="https://skillicons.dev/icons?i=nginx" width="28" height="28" alt="nginx" title="nginx" />
-  <br />
-  <a href="https://github.com/hidden-space-xyz/CodigoActivo/blob/master/LICENSE"><img src="https://img.shields.io/github/license/hidden-space-xyz/CodigoActivo?style=flat-square&label=license&labelColor=21262d&color=b1ee38" alt="License" /></a>
-  <a href="https://github.com/hidden-space-xyz/CodigoActivo/releases/latest"><img src="https://img.shields.io/github/v/release/hidden-space-xyz/CodigoActivo?style=flat-square&label=release&labelColor=21262d&color=45b1ff" alt="Latest release" /></a>
-  <a href="https://github.com/hidden-space-xyz/CodigoActivo/commits/develop"><img src="https://img.shields.io/github/last-commit/hidden-space-xyz/CodigoActivo/develop?style=flat-square&label=last%20commit&labelColor=21262d&color=ff62a6" alt="Last commit" /></a>
+  <img src="https://skillicons.dev/icons?i=cs" width="32" height="32" alt="C#" title="C#" />
+  <img src="https://skillicons.dev/icons?i=dotnet" width="32" height="32" alt=".NET" title=".NET" />
+  <img src="https://skillicons.dev/icons?i=vue" width="32" height="32" alt="Vue" title="Vue" />
+  <img src="https://skillicons.dev/icons?i=ts" width="32" height="32" alt="TypeScript" title="TypeScript" />
+  <img src="https://skillicons.dev/icons?i=postgres" width="32" height="32" alt="PostgreSQL" title="PostgreSQL" />
+  <img src="https://skillicons.dev/icons?i=docker" width="32" height="32" alt="Docker" title="Docker" />
+  <img src="https://skillicons.dev/icons?i=nginx" width="32" height="32" alt="nginx" title="nginx" />
 </p>
 
 ### <a href="https://github.com/hidden-space-xyz/BackupZCrypt"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/seal-backupzcrypt.svg" /><img src="assets/light/seal-backupzcrypt.svg" width="60" height="60" align="absmiddle" alt="" /></picture></a>&nbsp; [BackupZCrypt](https://github.com/hidden-space-xyz/BackupZCrypt)
+
+<p>
+  <a href="https://github.com/hidden-space-xyz/BackupZCrypt/blob/master/LICENSE"><img src="https://img.shields.io/github/license/hidden-space-xyz/BackupZCrypt?style=for-the-badge&label=License&color=8B5CF6&logo=gnu&logoColor=white" alt="License" /></a>
+  <a href="https://github.com/hidden-space-xyz/BackupZCrypt/releases/latest"><img src="https://img.shields.io/github/v/release/hidden-space-xyz/BackupZCrypt?style=for-the-badge&label=Release&color=1F6FEB&logo=github&logoColor=white" alt="Latest release" /></a>
+  <a href="https://github.com/hidden-space-xyz/BackupZCrypt/commits/develop"><img src="https://img.shields.io/github/last-commit/hidden-space-xyz/BackupZCrypt/develop?style=for-the-badge&label=Last%20commit&color=24292F&logo=git&logoColor=white" alt="Last commit" /></a>
+</p>
 
 Cross-platform desktop application for encrypted, incremental and local-first backups.
 
 It combines content-defined chunking for deduplication, authenticated encryption with AEGIS-256 or XChaCha20-Poly1305, Argon2id key derivation and optional Zstandard compression. Built with Avalonia, it runs on Windows, Linux and macOS with portable backups and integrity verification.
 
 <p>
-  <img src="https://skillicons.dev/icons?i=cs" width="28" height="28" alt="C#" title="C#" />
-  <img src="https://skillicons.dev/icons?i=dotnet" width="28" height="28" alt=".NET" title=".NET" />
-  <br />
-  <a href="https://github.com/hidden-space-xyz/BackupZCrypt/blob/master/LICENSE"><img src="https://img.shields.io/github/license/hidden-space-xyz/BackupZCrypt?style=flat-square&label=license&labelColor=21262d&color=b1ee38" alt="License" /></a>
-  <a href="https://github.com/hidden-space-xyz/BackupZCrypt/releases/latest"><img src="https://img.shields.io/github/v/release/hidden-space-xyz/BackupZCrypt?style=flat-square&label=release&labelColor=21262d&color=45b1ff" alt="Latest release" /></a>
-  <a href="https://github.com/hidden-space-xyz/BackupZCrypt/commits/develop"><img src="https://img.shields.io/github/last-commit/hidden-space-xyz/BackupZCrypt/develop?style=flat-square&label=last%20commit&labelColor=21262d&color=ff62a6" alt="Last commit" /></a>
+  <img src="https://skillicons.dev/icons?i=cs" width="32" height="32" alt="C#" title="C#" />
+  <img src="https://skillicons.dev/icons?i=dotnet" width="32" height="32" alt=".NET" title=".NET" />
 </p>
 
 ### <a href="https://github.com/hidden-space-xyz/Passium"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/seal-passium.svg" /><img src="assets/light/seal-passium.svg" width="60" height="60" align="absmiddle" alt="" /></picture></a>&nbsp; [Passium](https://github.com/hidden-space-xyz/Passium)
+
+<p>
+  <a href="https://github.com/hidden-space-xyz/Passium/blob/master/LICENSE"><img src="https://img.shields.io/github/license/hidden-space-xyz/Passium?style=for-the-badge&label=License&color=8B5CF6&logo=gnu&logoColor=white" alt="License" /></a>
+  <a href="https://github.com/hidden-space-xyz/Passium/releases/latest"><img src="https://img.shields.io/github/v/release/hidden-space-xyz/Passium?style=for-the-badge&label=Release&color=1F6FEB&logo=github&logoColor=white" alt="Latest release" /></a>
+  <a href="https://github.com/hidden-space-xyz/Passium/commits/develop"><img src="https://img.shields.io/github/last-commit/hidden-space-xyz/Passium/develop?style=for-the-badge&label=Last%20commit&color=24292F&logo=git&logoColor=white" alt="Last commit" /></a>
+</p>
 
 Dependency-free .NET library for password security, aligned with NIST SP 800-63B-4 guidance.
 
 It measures password strength with a port of zxcvbn-ts and its multilingual dictionaries, detects breached passwords through the Have I Been Pwned (HIBP) API using k-anonymity, and generates secure passwords with a cryptographically secure random number generator.
 
 <p>
-  <img src="https://skillicons.dev/icons?i=cs" width="28" height="28" alt="C#" title="C#" />
-  <img src="https://skillicons.dev/icons?i=dotnet" width="28" height="28" alt=".NET" title=".NET" />
-  <br />
-  <a href="https://github.com/hidden-space-xyz/Passium/blob/master/LICENSE"><img src="https://img.shields.io/github/license/hidden-space-xyz/Passium?style=flat-square&label=license&labelColor=21262d&color=b1ee38" alt="License" /></a>
-  <a href="https://github.com/hidden-space-xyz/Passium/releases/latest"><img src="https://img.shields.io/github/v/release/hidden-space-xyz/Passium?style=flat-square&label=release&labelColor=21262d&color=45b1ff" alt="Latest release" /></a>
-  <a href="https://github.com/hidden-space-xyz/Passium/commits/develop"><img src="https://img.shields.io/github/last-commit/hidden-space-xyz/Passium/develop?style=flat-square&label=last%20commit&labelColor=21262d&color=ff62a6" alt="Last commit" /></a>
+  <img src="https://skillicons.dev/icons?i=cs" width="32" height="32" alt="C#" title="C#" />
+  <img src="https://skillicons.dev/icons?i=dotnet" width="32" height="32" alt=".NET" title=".NET" />
 </p>
 
 ## How I work
@@ -79,13 +85,15 @@ I publish code that anyone can study, modify and self-host, so nobody has to dep
 
 Readable code, reproducible environments and tests at every level, from unit to load, with static analysis and releases automated in CI. I keep the complexity of a solution proportional to the problem it solves.
 
-## Stack
+## Main stack
 
-<p>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/dark/stack.svg" />
-    <img src="assets/light/stack.svg" width="100%" alt="A Vue 3 and TypeScript single-page app in the browser, served through nginx as a reverse proxy to an ASP.NET Core REST API with EF Core and a PostgreSQL database, all running in Docker." />
-  </picture>
+<p align="center">
+  <img src="https://img.shields.io/badge/Backend-.NET%20(C%23)-512BD4?style=for-the-badge&logo=dotnet&logoColor=white" alt="Backend: .NET (C#)" />
+  <img src="https://img.shields.io/badge/Frontend-Vue%203%20(TypeScript)-42B883?style=for-the-badge&logo=vuedotjs&logoColor=white" alt="Frontend: Vue 3 (TypeScript)" />
+  <img src="https://img.shields.io/badge/Database-PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="Database: PostgreSQL" />
+  <br />
+  <img src="https://img.shields.io/badge/Deployment-Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Deployment: Docker" />
+  <img src="https://img.shields.io/badge/Reverse%20Proxy-nginx-009639?style=for-the-badge&logo=nginx&logoColor=white" alt="Reverse proxy: nginx" />
 </p>
 
 Around that core I use Avalonia for cross-platform desktop apps, xUnit, Vitest, Playwright and k6 for testing, and GitHub Actions with SonarQube and CodeQL for continuous integration and code analysis.
@@ -98,7 +106,7 @@ I'm also glad to collaborate on open-source projects, whether that means lending
 
 <p>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/dark/band.svg" />
-    <img src="assets/light/band.svg" width="100%" alt="" />
+    <source media="(prefers-color-scheme: dark)" srcset="assets/dark/ribbon.svg" />
+    <img src="assets/light/ribbon.svg" width="100%" alt="" />
   </picture>
 </p>
