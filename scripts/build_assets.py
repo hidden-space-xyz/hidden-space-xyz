@@ -3,13 +3,12 @@
 Usage: python scripts/build_assets.py [path-to-font.ttf]
 
 Lettering is converted to outlines from Bahnschrift, which ships with Windows,
-so the artwork renders the same on every device. Each project seal takes the
-geometry of its ring from the SHA-256 digest of the project name.
+so the artwork renders the same on every device. Every project seal shares the
+same ring and takes its colours from the accent of the project's own interface.
 """
 
 from __future__ import annotations
 
-import hashlib
 import math
 import struct
 import sys
@@ -46,9 +45,9 @@ THEMES = {
 }
 
 PROJECTS = [
-    ("CodigoActivo", "code", ("lime", "azure")),
-    ("BackupZCrypt", "lock", ("azure", "rose")),
-    ("Passium", "key", ("rose", "lime")),
+    ("CodigoActivo", "code", {"dark": ("#EB8F06", "#FFC36B"), "light": ("#EB8F06", "#9A5200")}),
+    ("BackupZCrypt", "lock", {"dark": ("#43A672", "#A3DFBE"), "light": ("#43A672", "#2F7E55")}),
+    ("Passium", "key", {"dark": ("#7B5CE0", "#B9A8F2"), "light": ("#7B5CE0", "#512BD4")}),
 ]
 
 SEAL_GLYPHS = {
@@ -491,15 +490,10 @@ def tide(theme: dict) -> str:
 
 
 def seal(name: str, glyph: str, pair: tuple, theme: dict) -> str:
-    digest = hashlib.sha256(name.encode("utf-8")).digest()
-    lobes = 9 + digest[0] % 10
-    strands = 2 + digest[1] % 3
-    swing = 3.2 + (digest[2] % 6) * 0.3
-    overtone = 0.12 + (digest[3] % 5) * 0.07
-    phase = digest[4] / 255 * TAU
+    first, second = pair
+    lobes, strands, swing, overtone, phase = 17, 3, 4.7, 0.4, 5.07583
     radius = 38.4
     samples = lobes * 12
-    first, second = theme[pair[0]], theme[pair[1]]
     ring = ["", ""]
     for strand in range(strands):
         offset = TAU * strand / strands + phase
@@ -553,8 +547,8 @@ def main() -> None:
         folder = OUT / mode
         folder.mkdir(parents=True, exist_ok=True)
         files = {"hero": hero(font, theme), "tide": tide(theme)}
-        for name, glyph, pair in PROJECTS:
-            files[f"seal-{name.lower()}"] = seal(name, glyph, pair, theme)
+        for name, glyph, palette in PROJECTS:
+            files[f"seal-{name.lower()}"] = seal(name, glyph, palette[mode], theme)
         for name in ICONS:
             files[f"icon-{name}"] = icon(name, theme)
         for stale in folder.glob("*.svg"):
