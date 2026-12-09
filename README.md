@@ -5,9 +5,9 @@
   </picture>
 </p>
 
-I'm a full-stack developer who builds software that people can run on their own machines, read line by line and trust with their data. Privacy and security are where my designs start, and I release my work as free software.
+I'm a tech lead who builds software that people can run on their own machines, read line by line and trust with their data. Privacy and security are where my designs start, and I release my work as free software.
 
-I like to own a feature from the database schema to the deployed container: C# and ASP.NET Core with PostgreSQL behind the API, Vue 3 and TypeScript in the browser, Docker and nginx in production.
+I set the technical direction and stay hands-on across the whole stack, from the database schema to the deployed container: C# and ASP.NET Core with PostgreSQL behind the API, Vue 3 and TypeScript in the browser, Docker and nginx in production.
 
 ## Featured projects
 
@@ -100,13 +100,13 @@ Around that core I use Avalonia for cross-platform desktop apps, xUnit, Vitest, 
 
 ## Open to work
 
-I'm currently open to work. If you need someone who can take a feature from the database to the deployed container and who treats privacy and security as part of the product, I'd like to hear from you.
+I'm currently open to work. If you need a tech lead who can take a system from its architecture to the deployed container and who treats privacy and security as part of the product, I'd like to hear from you.
 
 I'm also glad to collaborate on open-source projects, whether that means lending a hand to an existing one or starting something new. To reach me, open an issue or start a discussion in any of my repositories.
 
 <p>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/dark/ribbon.svg" />
-    <img src="assets/light/ribbon.svg" width="100%" alt="" />
+    <source media="(prefers-color-scheme: dark)" srcset="assets/dark/tide.svg" />
+    <img src="assets/light/tide.svg" width="100%" alt="" />
   </picture>
 </p>

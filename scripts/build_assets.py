@@ -20,10 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets"
 DEFAULT_FONT = Path("C:/Windows/Fonts/bahnschrift.ttf")
 TAU = math.tau
-DRAW = (
-    "@keyframes draw{from{stroke-dasharray:1.05;stroke-dashoffset:1.05}"
-    "to{stroke-dasharray:1.05;stroke-dashoffset:0}}"
-)
+CLOCK = 12
 
 THEMES = {
     "dark": {
@@ -35,9 +32,6 @@ THEMES = {
         "rose": "#FF62A6",
         "field": 0.46,
         "under": 0.2,
-        "beam": 0.5,
-        "body": 0.2,
-        "pulse": "#FFFFFF",
     },
     "light": {
         "fg": "#1F2328",
@@ -48,9 +42,6 @@ THEMES = {
         "rose": "#C92C7A",
         "field": 0.5,
         "under": 0.14,
-        "beam": 0.3,
-        "body": 0.16,
-        "pulse": "#C92C7A",
     },
 }
 
@@ -108,12 +99,6 @@ ICONS = {
         "accent_color": "azure",
     },
 }
-
-RIBBONS = [
-    {"lines": 13, "sway": 40, "waves": 2, "spread": 60, "twists": 3, "phase": 0.0, "colors": ("lime", "azure")},
-    {"lines": 11, "sway": 28, "waves": 3, "spread": 50, "twists": 2, "phase": 2.2, "colors": ("rose", "azure")},
-]
-
 
 def n(value: float, digits: int = 1) -> str:
     text = f"{value:.{digits}f}"
@@ -389,6 +374,59 @@ def gradient(name, stops, x1, y1, x2, y2) -> str:
     )
 
 
+def flow_field(theme: dict, width: int, rows: list, band: tuple, shape: str, span: tuple, fade: int) -> tuple:
+    """Flowing field of fine lines that turn into bold stripes inside a clip shape.
+
+    The lines travel inside a mask while the gradient they reveal stays put, so
+    the colours never move. Returns the style rules, the defs and the body.
+    """
+    step = 20
+    period = 600
+    centre = (rows[0] + rows[-1]) / 2
+    reach = (rows[-1] - rows[0]) / 2
+    top, tall = rows[0] - 12, rows[-1] - rows[0] + 24
+    lines = thin = thick = ""
+    for row, y in enumerate(rows):
+        strength = max(0.0, 1 - (abs(y - centre) / reach) ** 2.4)
+        if strength < 0.04:
+            continue
+        points = []
+        for mark in range(-period // step - 1, width // step + 2):
+            turn = TAU * step * mark / period
+            points.append(
+                (step * mark, y + 7.5 * math.sin(turn + row * 0.2) + 3.2 * math.sin(3 * turn - row * 0.29 + 1.1))
+            )
+        lines += f'<path id="r{row}" d="{open_spline(points)}"/>'
+        thin += f'<use href="#r{row}" stroke-opacity="{n(strength * theme["field"], 2)}"/>'
+        if band[0] <= y <= band[1]:
+            thick += f'<use href="#r{row}"/>'
+    left, right = span
+    stops = [
+        (0, theme["lime"], 0),
+        (fade / width, theme["lime"], 1),
+        (left / width, theme["lime"], 1),
+        ((left + 0.48 * (right - left)) / width, theme["teal"], 1),
+        (right / width, theme["azure"], 1),
+        (1 - fade / width, theme["azure"], 1),
+        (1, theme["azure"], 0),
+    ]
+    defs = (
+        f'{lines}<clipPath id="c">{shape}</clipPath>'
+        + gradient("g", stops, 0, 0, width, 0)
+        + f'<mask id="m" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="{top}" '
+        f'width="{width}" height="{tall}"><g class="f" stroke="#fff">{thin}</g>'
+        f'<g clip-path="url(#c)"><rect y="{top}" width="{width}" height="{tall}" fill="#fff" '
+        f'fill-opacity="{theme["under"]}"/><g class="f" stroke="#fff" stroke-width="4.1">{thick}</g></g>'
+        "</mask>"
+    )
+    style = (
+        f".f{{animation:flow {CLOCK}s steps({30 * CLOCK}) infinite}}"
+        f"@keyframes flow{{to{{transform:translateX({period}px)}}}}"
+    )
+    body = f'<rect y="{top}" width="{width}" height="{tall}" fill="url(#g)" mask="url(#m)"/>'
+    return style, defs, body
+
+
 def hero(font: Font, theme: dict) -> str:
     width, height = 1200, 336
     word = "HIDDEN SPACE"
@@ -399,115 +437,57 @@ def hero(font: Font, theme: dict) -> str:
     baseline = 206
     run = font.layout(word, size, (width - span) / 2, baseline, 0.07 * size, kerning=kerning)
     cap_top = baseline - font.cap_height * size / font.upm
-    weight = size * 0.05
-    step = 15
-    spacing = 7
-    rows = [26 + spacing * index for index in range(35)]
-    centre = (rows[0] + rows[-1]) / 2
-    reach = (rows[-1] - rows[0]) / 2
-
-    def wave(row: int, x: float) -> float:
-        return (
-            rows[row]
-            + 7.5 * math.sin(x / 92 + row * 0.2)
-            + 3.2 * math.sin(x / 39 - row * 0.29 + 1.1)
-        )
-
-    def line(row: int, first: int, last: int) -> str:
-        return open_spline([(step * k, wave(row, step * k)) for k in range(first, last + 1)])
-
-    field = []
-    for row, y in enumerate(rows):
-        strength = max(0.0, 1 - (abs(y - centre) / reach) ** 2.4)
-        if strength < 0.04:
-            continue
-        field.append(
-            f'<path pathLength="1" stroke-opacity="{n(strength * theme["field"], 2)}" '
-            f'style="animation-delay:{n(0.02 * row, 2)}s" d="{line(row, -1, width // step + 1)}"/>'
-        )
-
-    sweep = 1.9
-    travel = width + 320
-
-    def arrival(x: float) -> float:
-        return sweep * (x + 160) / travel
-
-    letters = []
-    unders = []
-    mask = []
-    for glyph in run.glyphs:
-        first = math.floor((glyph.left - weight) / step) - 1
-        last = math.ceil((glyph.right + weight) / step) + 1
-        moment = arrival((glyph.left + glyph.right) / 2)
-        strokes = "".join(
-            f'<path d="{line(row, first, last)}"/>'
-            for row, y in enumerate(rows)
-            if cap_top - 16 <= y <= baseline + 16
-        )
-        letters.append(f'<g class="l" style="animation-delay:{n(0.85 + moment, 2)}s">{strokes}</g>')
-        unders.append(
-            f'<path class="u" style="animation-delay:{n(0.85 + moment, 2)}s,{n(8.6 + moment, 2)}s" '
-            f'd="{glyph.path}"/>'
-        )
-        mask.append(glyph.path)
-
-    tagline = font.layout("Software you can host, read and trust.", 43, run.glyphs[0].left, 296, 0.4)
     left, right = run.glyphs[0].left, run.glyphs[-1].right
-    style = (
-        ".f path{animation:draw 1.5s cubic-bezier(.45,0,.2,1) backwards}"
-        ".l{animation:lit .75s ease-out backwards}"
-        f".u{{opacity:{theme['under']};animation:rise .75s ease-out backwards,glow 16s linear 3}}"
-        f".b{{opacity:0;animation:sweep {sweep}s linear .9s backwards,pass 16s linear 8.9s 3}}"
-        ".t{animation:rise .9s ease-out 2.9s backwards}"
-        f"{DRAW}"
-        "@keyframes lit{from{opacity:0;stroke-width:.7px}}"
-        "@keyframes rise{from{opacity:0}}"
-        f"@keyframes glow{{2%{{opacity:.62}}9%,100%{{opacity:{theme['under']}}}}}"
-        f"@keyframes sweep{{0%{{transform:translateX(-160px);opacity:0}}8%,92%{{opacity:1}}"
-        f"100%{{transform:translateX({width + 160}px);opacity:0}}}}"
-        f"@keyframes pass{{0%{{transform:translateX(-160px);opacity:0}}1%,10.8%{{opacity:.75}}"
-        f"11.875%,100%{{transform:translateX({width + 160}px);opacity:0}}}}"
+    grow = size * 0.025
+    slant = grow * math.sqrt(0.5)
+    shifts = [(0, 0), (grow, 0), (-grow, 0), (0, grow), (0, -grow)]
+    shifts += [(a * slant, b * slant) for a in (1, -1) for b in (1, -1)]
+    letters = "".join(f'<use href="#w" x="{n(dx, 2)}" y="{n(dy, 2)}"/>' for dx, dy in shifts)
+    style, defs, body = flow_field(
+        theme,
+        width,
+        [26 + 7 * index for index in range(35)],
+        (cap_top - 16, baseline + 16),
+        letters,
+        (left, right),
+        40,
     )
-    defs = (
-        "<defs>"
-        + gradient(
-            "gf",
-            [
-                (0, theme["lime"], 0),
-                (0.1, theme["lime"], 1),
-                (0.5, theme["teal"], 1),
-                (0.9, theme["azure"], 1),
-                (1, theme["azure"], 0),
-            ],
-            0,
-            0,
-            width,
-            0,
-        )
-        + gradient(
-            "gt",
-            [(0, theme["lime"], 1), (0.48, theme["teal"], 1), (1, theme["azure"], 1)],
-            left,
-            cap_top,
-            right,
-            baseline,
-        )
-        + f'<radialGradient id="gb"><stop offset="0" stop-color="{theme["rose"]}" '
-        f'stop-opacity="{theme["beam"]}"/><stop offset="1" stop-color="{theme["rose"]}" '
-        'stop-opacity="0"/></radialGradient>'
-        + f'<mask id="w" maskUnits="userSpaceOnUse" x="0" y="0" width="{width}" height="{height}">'
-        f'<path fill="#fff" stroke="#fff" stroke-width="{n(weight)}" d="{"".join(mask)}"/></mask>'
-        "</defs>"
-    )
+    tagline = font.layout("Software you can host, read and trust.", 43, left, 296, 0.4)
     body = (
-        defs
-        + f'<g class="f" stroke="url(#gf)" stroke-width="1">{"".join(field)}</g>'
-        + f'<g fill="url(#gt)" stroke="url(#gt)" stroke-width="{n(weight)}">{"".join(unders)}</g>'
-        + f'<g mask="url(#w)" stroke="url(#gt)" stroke-width="4.1">{"".join(letters)}</g>'
-        + f'<rect class="b" x="-90" y="{rows[0] - 22}" width="180" height="{rows[-1] - rows[0] + 30}" fill="url(#gb)"/>'
-        + f'<path class="t" fill="{theme["fg"]}" d="{tagline.path}"/>'
+        f'<defs><path id="w" d="{run.path}"/>{defs}</defs>{body}'
+        f'<path fill="{theme["fg"]}" d="{tagline.path}"/>'
     )
     return document(width, height, "Hidden Space. Software you can host, read and trust.", style, body)
+
+
+def tide(theme: dict) -> str:
+    width, height = 1200, 176
+    rows = [18 + 7 * index for index in range(21)]
+    level = (rows[0] + rows[-1]) / 2
+    left, right, swell = 100, 1100, 50
+
+    def reach(x: float) -> float:
+        share = (x - left) / (right - left)
+        return swell * math.sin(math.pi * share) ** 0.8 * (0.36 + 0.64 * math.cos(5 * math.pi * (share - 0.5)) ** 2)
+
+    marks = [left + 10 * index for index in range((right - left) // 10 + 1)]
+    upper_start, upper = spline_steps(
+        [(left - 10, level)] + [(x, level - reach(x)) for x in marks] + [(right + 10, level)]
+    )
+    lower_start, lower = spline_steps(
+        [(right + 10, level)] + [(x, level + reach(x)) for x in reversed(marks)] + [(left - 10, level)]
+    )
+    shape = f'<path d="M{upper_start}{upper}L{lower_start}{lower}Z"/>'
+    style, defs, body = flow_field(
+        theme,
+        width,
+        rows,
+        (level - swell - 12, level + swell + 12),
+        shape,
+        (left, right),
+        90,
+    )
+    return document(width, height, "", style, f"<defs>{defs}</defs>{body}")
 
 
 def seal(name: str, glyph: str, pair: tuple, theme: dict) -> str:
@@ -519,7 +499,8 @@ def seal(name: str, glyph: str, pair: tuple, theme: dict) -> str:
     phase = digest[4] / 255 * TAU
     radius = 38.4
     samples = lobes * 12
-    ring = []
+    first, second = theme[pair[0]], theme[pair[1]]
+    ring = ["", ""]
     for strand in range(strands):
         offset = TAU * strand / strands + phase
         points = []
@@ -529,114 +510,41 @@ def seal(name: str, glyph: str, pair: tuple, theme: dict) -> str:
                 math.sin(lobes * angle + offset) + overtone * math.sin(2 * lobes * angle - offset)
             )
             points.append((48 + reach * math.cos(angle), 48 + reach * math.sin(angle)))
-        ring.append(f'<path pathLength="1" d="{closed_spline(points)}"/>')
+        colour = blend(first, second, strand / (strands - 1))
+        ring[strand % 2] += f'<path stroke="{colour}" d="{closed_spline(points)}"/>'
     inner = radius - swing * (1 + overtone) - 3.4
     style = (
-        ".r{transform-origin:48px 48px;animation:spin 70s linear infinite}"
-        ".r path{animation:draw 2.2s ease-out backwards}"
-        ".g path{animation:draw 1.2s ease-out .5s backwards}"
-        "@keyframes spin{to{transform:rotate(360deg)}}"
-        f"{DRAW}"
+        ".a,.b{transform-origin:48px 48px}"
+        f".a{{animation:turn {CLOCK}s steps({30 * CLOCK}) infinite}}"
+        f".b{{animation:turn {CLOCK}s steps({30 * CLOCK}) infinite reverse}}"
+        f"@keyframes turn{{to{{transform:rotate({n(360 / lobes, 3)}deg)}}}}"
     )
-    marks = "".join(f'<path pathLength="1" d="{path}"/>' for path in SEAL_GLYPHS[glyph])
+    marks = "".join(f'<path d="{path}"/>' for path in SEAL_GLYPHS[glyph])
     body = (
-        "<defs>"
-        + gradient("gs", [(0, theme[pair[0]], 1), (1, theme[pair[1]], 1)], 10, 10, 86, 86)
-        + "</defs>"
-        + f'<g class="r" stroke="url(#gs)" stroke-width="1.15">{"".join(ring)}'
-        f'<circle cx="48" cy="48" r="{n(inner)}" stroke-width=".7" opacity=".55"/></g>'
-        + f'<g class="g" stroke="{theme["fg"]}" stroke-width="3" stroke-linecap="round" '
-        f'stroke-linejoin="round">{marks}</g>'
+        f'<g stroke-width="1.15"><g class="a">{ring[0]}</g><g class="b">{ring[1]}</g>'
+        f'<circle cx="48" cy="48" r="{n(inner)}" stroke="{blend(first, second, 0.5)}" stroke-width=".7" '
+        'opacity=".55"/></g>'
+        f'<g stroke="{theme["fg"]}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">{marks}</g>'
     )
     return document(96, 96, f"{name} seal", style, body)
 
 
 def icon(name: str, theme: dict) -> str:
     spec = ICONS[name]
-    delay = list(ICONS).index(name) * -3
+    delay = list(ICONS).index(name) * -CLOCK / 8
     style = (
-        f".a path{{stroke-dasharray:1.05;animation:redraw 12s ease-in-out {n(delay)}s infinite}}"
-        "@keyframes redraw{0%{stroke-dashoffset:1.05}9%,92%{stroke-dashoffset:0}100%{stroke-dashoffset:-1.05}}"
+        f".c{{stroke-dasharray:.16 .84;animation:trace {CLOCK // 2}s steps({15 * CLOCK}) {n(delay)}s infinite}}"
+        "@keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}"
     )
     base = "".join(f'<path d="{path}"/>' for path in spec["base"])
-    accent = "".join(f'<path pathLength="1" d="{path}"/>' for path in spec["accent"])
+    accent = "".join(f'<path d="{path}"/>' for path in spec["accent"])
     body = (
-        f'<g stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">'
+        '<g stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">'
         f'<g stroke="{theme[spec["color"]]}">{base}</g>'
-        f'<g class="a" stroke="{theme[spec["accent_color"]]}">{accent}</g></g>'
+        f'<g stroke="{theme[spec["accent_color"]]}">{accent}'
+        f'<path class="c" pathLength="1" stroke-width="3.3" d="{max(spec["base"], key=len)}"/></g></g>'
     )
     return document(48, 48, name, style, body)
-
-
-def ribbon(theme: dict) -> str:
-    width, height = 1200, 190
-    level = height / 2
-    step = 20
-    defs = ""
-    layers = ""
-    for index, spec in enumerate(RIBBONS):
-        name = "ab"[index]
-
-        def edge(share: float, periods: int = 1) -> list:
-            points = []
-            for mark in range(-1, periods * width // step + 1):
-                x = step * mark + step / 2
-                turn = TAU * x / width
-                points.append(
-                    (
-                        x,
-                        level
-                        + spec["sway"] * math.sin(spec["waves"] * turn + spec["phase"])
-                        + (share - 0.5) * spec["spread"] * math.cos(spec["twists"] * turn + 1.7 * spec["phase"]),
-                    )
-                )
-            return points
-
-        first, second = (theme[color] for color in spec["colors"])
-        shares = [line / (spec["lines"] - 1) for line in range(spec["lines"])]
-        strands = "".join(
-            f'<path stroke="{blend(first, second, share)}" d="{open_spline(edge(share))}"/>' for share in shares
-        )
-        defs += f'<g id="{name}">{strands}</g>'
-        upper_start, upper = spline_steps(edge(0, 2))
-        lower_start, lower = spline_steps(edge(1, 2)[::-1])
-        pulses = ""
-        if index == 0:
-            defs += f'<path id="c" pathLength="12" d="{open_spline(edge(0.5))}"/>'
-            pulses = (
-                f'<g class="p" stroke="{theme["pulse"]}" stroke-width="3.4">'
-                f'<use href="#c"/><use href="#c" x="{width}"/></g>'
-            )
-        layers += (
-            f'<g class="y{name}"><g class="x{name}" stroke-width="1.45" stroke-linecap="round">'
-            f'<path fill="{blend(first, second, 0.5)}" fill-opacity="{theme["body"]}" '
-            f'd="M{upper_start}{upper}L{lower_start}{lower}Z"/>'
-            f'<use href="#{name}"/><use href="#{name}" x="{width}"/>{pulses}</g></g>'
-        )
-    defs += (
-        gradient(
-            "gm",
-            [(0, "#fff", 0), (0.14, "#fff", 1), (0.86, "#fff", 1), (1, "#fff", 0)],
-            0,
-            0,
-            width,
-            0,
-        )
-        + f'<mask id="e" maskUnits="userSpaceOnUse" x="0" y="0" width="{width}" height="{height}">'
-        f'<rect width="{width}" height="{height}" fill="url(#gm)"/></mask>'
-    )
-    style = (
-        f".ya,.yb{{transform-origin:{width // 2}px {n(level)}px}}"
-        ".ya{animation:breathe 7s ease-in-out infinite alternate}"
-        ".yb{animation:breathe 11s ease-in-out -5s infinite alternate}"
-        ".xa{animation:slide 18s linear infinite}"
-        ".xb{animation:slide 27s linear infinite reverse}"
-        ".p{stroke-dasharray:.6 3.4;animation:pulse 1.7s linear infinite}"
-        f"@keyframes slide{{to{{transform:translateX(-{width}px)}}}}"
-        "@keyframes breathe{from{transform:scaleY(.55)}}"
-        "@keyframes pulse{to{stroke-dashoffset:-4}}"
-    )
-    return document(width, height, "", style, f'<defs>{defs}</defs><g mask="url(#e)">{layers}</g>')
 
 
 def main() -> None:
@@ -644,7 +552,7 @@ def main() -> None:
     for mode, theme in THEMES.items():
         folder = OUT / mode
         folder.mkdir(parents=True, exist_ok=True)
-        files = {"hero": hero(font, theme), "ribbon": ribbon(theme)}
+        files = {"hero": hero(font, theme), "tide": tide(theme)}
         for name, glyph, pair in PROJECTS:
             files[f"seal-{name.lower()}"] = seal(name, glyph, pair, theme)
         for name in ICONS:
