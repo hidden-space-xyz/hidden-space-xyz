@@ -1,4 +1,5 @@
-"""Generates the SVG artwork of the profile README, in dark and light variants.
+"""Generates the SVG artwork of the profile README and the header and footer of
+every project README, in dark and light variants.
 
 Usage: python scripts/build_assets.py [path-to-font.ttf]
 
@@ -20,6 +21,7 @@ OUT = ROOT / "assets"
 DEFAULT_FONT = Path("C:/Windows/Fonts/bahnschrift.ttf")
 TAU = math.tau
 CLOCK = 12
+MAX_SIZE = 190
 
 THEMES = {
     "dark": {
@@ -49,6 +51,49 @@ PROJECTS = [
     ("BackupZCrypt", "lock", {"dark": ("#43A672", "#A3DFBE"), "light": ("#43A672", "#2F7E55")}),
     ("Passium", "key", {"dark": ("#7B5CE0", "#B9A8F2"), "light": ("#7B5CE0", "#512BD4")}),
 ]
+
+BANNERS = [
+    (
+        "BackupZCrypt",
+        "BackupZCrypt",
+        "Encrypted backups only your password can open.",
+        {"dark": ("#BDF05E", "#58C75A", "#14B89A"), "light": ("#6A9A0A", "#2E8F42", "#0B7F6A")},
+    ),
+    (
+        "CodigoActivo",
+        "Código Activo",
+        "Website and platform of a coding nonprofit in León.",
+        {"dark": ("#FFC34D", "#F98F20", "#FF5E62"), "light": ("#A86400", "#C9520A", "#C62B45")},
+    ),
+    (
+        "Muxly",
+        "Muxly",
+        "Drop a video in a folder and get it converted.",
+        {"dark": ("#FFB347", "#FF5E7E", "#9B73FF"), "light": ("#C26A00", "#D92B55", "#6D3BE0")},
+    ),
+    (
+        "Passium",
+        "Passium",
+        "Measure, check and generate passwords.",
+        {"dark": ("#7C83FF", "#9B5CF6", "#D08BFF"), "light": ("#312E81", "#6D28D9", "#A63FE0")},
+    ),
+    (
+        "Qrypt",
+        "Qrypt",
+        "A code-focused theme for degoog.",
+        {"dark": ("#4FD6BE", "#7DD3FC", "#C4A5FF"), "light": ("#0A8F78", "#0B76C2", "#7C3AED")},
+    ),
+]
+
+KERNING = {
+    "PA": -0.055,
+    "AC": -0.02,
+    "DE": -0.005,
+    "LY": -0.06,
+    "RY": -0.02,
+    "YP": -0.03,
+    "XL": -0.01,
+}
 
 SEAL_GLYPHS = {
     "code": ["M40.5 38.5 31 48l9.5 9.5", "M55.5 38.5 65 48l-9.5 9.5", "M51.5 34.5l-7 27"],
@@ -194,6 +239,9 @@ class Font:
 
     def advance(self, glyph: int) -> int:
         return self._u16(self.tables["hmtx"] + 4 * min(glyph, self.metric_count - 1))
+
+    def ascent(self, text: str) -> int:
+        return max(self.bounds(self.cmap[ord(char)])[3] for char in text if char != " ")
 
     def contours(self, glyph: int) -> list:
         offset = self._glyph_offset(glyph)
@@ -373,7 +421,9 @@ def gradient(name, stops, x1, y1, x2, y2) -> str:
     )
 
 
-def flow_field(theme: dict, width: int, rows: list, band: tuple, shape: str, span: tuple, fade: int) -> tuple:
+def flow_field(
+    theme: dict, colours: tuple, width: int, rows: list, band: tuple, shape: str, span: tuple, fade: int
+) -> tuple:
     """Flowing field of fine lines that turn into bold stripes inside a clip shape.
 
     The lines travel inside a mask while the gradient they reveal stays put, so
@@ -400,14 +450,15 @@ def flow_field(theme: dict, width: int, rows: list, band: tuple, shape: str, spa
         if band[0] <= y <= band[1]:
             thick += f'<use href="#r{row}"/>'
     left, right = span
+    first, second, third = colours
     stops = [
-        (0, theme["lime"], 0),
-        (fade / width, theme["lime"], 1),
-        (left / width, theme["lime"], 1),
-        ((left + 0.48 * (right - left)) / width, theme["teal"], 1),
-        (right / width, theme["azure"], 1),
-        (1 - fade / width, theme["azure"], 1),
-        (1, theme["azure"], 0),
+        (0, first, 0),
+        (fade / width, first, 1),
+        (left / width, first, 1),
+        ((left + 0.48 * (right - left)) / width, second, 1),
+        (right / width, third, 1),
+        (1 - fade / width, third, 1),
+        (1, third, 0),
     ]
     defs = (
         f'{lines}<clipPath id="c">{shape}</clipPath>'
@@ -426,16 +477,16 @@ def flow_field(theme: dict, width: int, rows: list, band: tuple, shape: str, spa
     return style, defs, body
 
 
-def hero(font: Font, theme: dict) -> str:
+def hero(font: Font, theme: dict, colours: tuple, name: str, tagline: str, anchor="middle") -> str:
     width, height = 1200, 336
-    word = "HIDDEN SPACE"
-    kerning = {"PA": -0.055, "AC": -0.02, "DE": -0.005}
-    span = 1100
-    probe = font.layout(word, 100, 0, 0, 7, kerning=kerning)
-    size = 100 * span / probe.width
-    baseline = 206
-    run = font.layout(word, size, (width - span) / 2, baseline, 0.07 * size, kerning=kerning)
-    cap_top = baseline - font.cap_height * size / font.upm
+    word = name.upper()
+    probe = font.layout(word, 100, 0, 0, 7, kerning=KERNING)
+    size = min(100 * 1100 / probe.width, MAX_SIZE)
+    middle = 154.7901
+    cap = font.cap_height * size / font.upm
+    baseline = middle + cap / 2
+    run = font.layout(word, size, width / 2, baseline, 0.07 * size, "middle", KERNING)
+    cap_top = baseline - font.ascent(word) * size / font.upm
     left, right = run.glyphs[0].left, run.glyphs[-1].right
     grow = size * 0.025
     slant = grow * math.sqrt(0.5)
@@ -444,6 +495,7 @@ def hero(font: Font, theme: dict) -> str:
     letters = "".join(f'<use href="#w" x="{n(dx, 2)}" y="{n(dy, 2)}"/>' for dx, dy in shifts)
     style, defs, body = flow_field(
         theme,
+        colours,
         width,
         [26 + 7 * index for index in range(35)],
         (cap_top - 16, baseline + 16),
@@ -451,15 +503,15 @@ def hero(font: Font, theme: dict) -> str:
         (left, right),
         40,
     )
-    tagline = font.layout("Software you can host, read and trust.", 43, left, 296, 0.4)
+    caption = font.layout(tagline, 43, left if anchor == "start" else width / 2, 296, 0.4, anchor)
     body = (
         f'<defs><path id="w" d="{run.path}"/>{defs}</defs>{body}'
-        f'<path fill="{theme["fg"]}" d="{tagline.path}"/>'
+        f'<path fill="{theme["fg"]}" d="{caption.path}"/>'
     )
-    return document(width, height, "Hidden Space. Software you can host, read and trust.", style, body)
+    return document(width, height, f"{name}. {tagline}", style, body)
 
 
-def tide(theme: dict) -> str:
+def tide(theme: dict, colours: tuple) -> str:
     width, height = 1200, 176
     rows = [18 + 7 * index for index in range(21)]
     level = (rows[0] + rows[-1]) / 2
@@ -479,6 +531,7 @@ def tide(theme: dict) -> str:
     shape = f'<path d="M{upper_start}{upper}L{lower_start}{lower}Z"/>'
     style, defs, body = flow_field(
         theme,
+        colours,
         width,
         rows,
         (level - swell - 12, level + swell + 12),
@@ -546,7 +599,14 @@ def main() -> None:
     for mode, theme in THEMES.items():
         folder = OUT / mode
         folder.mkdir(parents=True, exist_ok=True)
-        files = {"hero": hero(font, theme), "tide": tide(theme)}
+        house = (theme["lime"], theme["teal"], theme["azure"])
+        files = {
+            "hero": hero(font, theme, house, "Hidden Space", "Software you can host, read and trust.", "start"),
+            "tide": tide(theme, house),
+        }
+        for repository, name, tagline, palette in BANNERS:
+            files[f"hero-{repository.lower()}"] = hero(font, theme, palette[mode], name, tagline)
+            files[f"tide-{repository.lower()}"] = tide(theme, palette[mode])
         for name, glyph, palette in PROJECTS:
             files[f"seal-{name.lower()}"] = seal(name, glyph, palette[mode], theme)
         for name in ICONS:
